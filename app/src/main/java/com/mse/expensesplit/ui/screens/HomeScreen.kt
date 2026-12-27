@@ -51,6 +51,8 @@ fun HomeScreen(
     onGroupClick: (String) -> Unit
 ) {
     val groups = GroupStore.allGroups()
+    var searchQuery by rememberSaveable { mutableStateOf("") }
+    val matchingGroups = filterGroups(groups, searchQuery)
     var showCreateDialog by remember { mutableStateOf(false) }
 
     Scaffold(
@@ -66,29 +68,40 @@ fun HomeScreen(
             }
         }
     ) { padding ->
-        if (groups.isEmpty()) {
-            Box(
+        Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+            TextInput(
+                label = "Search groups",
+                value = searchQuery,
+                onValueChange = { searchQuery = it },
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = "No groups yet.\nTap the + button to create one.",
-                    style = MaterialTheme.typography.bodyLarge,
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                )
-            }
-        } else {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
-                contentPadding = PaddingValues(Dimens.ScreenPadding),
-                verticalArrangement = Arrangement.spacedBy(Dimens.ListItemSpacing)
-            ) {
-                items(groups, key = { it.id }) { group ->
-                    GroupRow(group = group, onClick = { onGroupClick(group.id) })
+                    .fillMaxWidth()
+                    .padding(horizontal = Dimens.ScreenPadding)
+                    .padding(top = Dimens.ScreenPadding)
+            )
+            if (matchingGroups.isEmpty()) {
+                Box(
+                    modifier = Modifier.fillMaxSize().padding(Dimens.ScreenPadding),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = if (groups.isEmpty()) {
+                            "No groups yet.\nTap the + button to create one."
+                        } else {
+                            "No groups match your search."
+                        },
+                        style = MaterialTheme.typography.bodyLarge,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                    )
+                }
+            } else {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(Dimens.ScreenPadding),
+                    verticalArrangement = Arrangement.spacedBy(Dimens.ListItemSpacing)
+                ) {
+                    items(matchingGroups, key = { it.id }) { group ->
+                        GroupRow(group = group, onClick = { onGroupClick(group.id) })
+                    }
                 }
             }
         }
