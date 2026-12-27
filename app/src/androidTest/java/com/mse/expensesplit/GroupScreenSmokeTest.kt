@@ -1,8 +1,11 @@
 package com.mse.expensesplit
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.mse.expensesplit.data.GroupStore
 import com.mse.expensesplit.ui.screens.GroupScreen
@@ -28,5 +31,25 @@ class GroupScreenSmokeTest {
 
         rule.onNodeWithTag("expenseTitle").assertIsDisplayed()
         rule.onNodeWithTag("receiptEmpty").assertIsDisplayed()
+    }
+
+    @Test
+    fun saveIncompleteExpense_showsInlineErrorsAndKeepsReceiptEmpty() {
+        val group = GroupStore.createGroup("Incomplete expense")
+        GroupStore.addMember(group.id, "Sara")
+        rule.setContent { ExpenseSplitTheme { GroupScreen(group.id) } }
+
+        rule.onNodeWithTag("saveExpense").performScrollTo().performClick()
+
+        rule.onNodeWithTag("titleError").performScrollTo()
+            .assertIsDisplayed().assertTextEquals("Enter a title.")
+        rule.onNodeWithTag("amountError").performScrollTo()
+            .assertIsDisplayed().assertTextEquals("Enter an amount.")
+        rule.onNodeWithTag("payerError").performScrollTo()
+            .assertIsDisplayed().assertTextEquals("Choose who paid.")
+        rule.onNodeWithTag("participantsError").performScrollTo()
+            .assertIsDisplayed().assertTextEquals("Choose at least one participant.")
+        rule.onNodeWithTag("receiptEmpty").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithTag("receiptRow").assertDoesNotExist()
     }
 }
