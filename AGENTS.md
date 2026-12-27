@@ -16,6 +16,8 @@ Keep `data/SettlementCalculator.kt`, `ui/components/Buttons.kt`, `ui/components/
 
 ## Verification
 
+**Mandatory test protection:** Do not modify, delete, skip or ignore any file under `app/src/test` or `app/src/androidTest` unless I explicitly ask. Never weaken an assertion. After a production code change, run `.\gradlew.bat :app:testDebugUnitTest` and report the real output.
+
 Run these commands from the repository root.
 
 ```sh
